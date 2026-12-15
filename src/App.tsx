@@ -4,6 +4,7 @@ import { nextStep, type Answer, type Move } from './engine/engine'
 import { QUESTIONS_BY_ID } from './engine/questions'
 import { Deck } from './components/Deck'
 import { Display } from './components/Display'
+import { Reveal } from './components/Reveal'
 import { TrackList } from './components/TrackList'
 
 const REPO_URL = 'https://github.com/0x008080/RWND'
@@ -15,6 +16,8 @@ type Phase = 'start' | 'playing' | 'won'
 export default function App() {
   const [phase, setPhase] = useState<Phase>('start')
   const [history, setHistory] = useState<Move[]>([])
+  // Whether the reveal's preview is playing (drives the VU meters).
+  const [musicPlaying, setMusicPlaying] = useState(false)
   const step = useMemo(() => nextStep(ARTISTS, history), [history])
 
   const answer = useCallback(
@@ -91,7 +94,10 @@ export default function App() {
       </header>
 
       <main className="stage">
-        <Display phase={phase} step={step} tracks={history.length} />
+        <Display phase={phase} step={step} tracks={history.length} musicPlaying={musicPlaying} />
+        {phase === 'won' && step.kind === 'guess' && (
+          <Reveal key={step.artist.name} artist={step.artist.name} onPlayingChange={setMusicPlaying} />
+        )}
         <Deck
           phase={phase}
           step={step}

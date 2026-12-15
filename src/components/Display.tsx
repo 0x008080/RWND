@@ -1,10 +1,10 @@
 import type { Step } from '../engine/engine'
 
-type Props = { phase: 'start' | 'playing' | 'won'; step: Step; tracks: number }
+type Props = { phase: 'start' | 'playing' | 'won'; step: Step; tracks: number; musicPlaying: boolean }
 
 // The deck's LCD: counter on the left, fake VU meters on the right, and the
 // current question, guess or result in the middle.
-export function Display({ phase, step, tracks }: Props) {
+export function Display({ phase, step, tracks, musicPlaying }: Props) {
   let label: string
   let main: string
   let sub: string | null = null
@@ -30,13 +30,14 @@ export function Display({ phase, step, tracks }: Props) {
     sub = 'That artist isn’t on any of my tapes yet. Rewind a step or start over.'
   }
 
-  const playing = phase === 'playing' && step.kind !== 'stumped'
+  // Meters bounce while the game runs, and on the reveal while the song plays.
+  const metersOn = phase === 'won' ? musicPlaying : phase === 'playing' && step.kind !== 'stumped'
 
   return (
     <section className="display" aria-live="polite">
       <div className="display-top">
         <span className="display-label">{label}</span>
-        <Meters active={playing || phase === 'won'} />
+        <Meters active={metersOn} />
       </div>
       <p className="display-main">{main}</p>
       {sub && <p className="display-sub">{sub}</p>}
