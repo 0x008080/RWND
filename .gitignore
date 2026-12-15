@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets (Last.fm API key): read only by the snapshot script, never bundled
+.env
+.env.*
