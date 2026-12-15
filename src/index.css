@@ -1,0 +1,408 @@
+/* Neon 80s. The palette is a first pass, to be tuned. */
+:root {
+  --night: #0b0221;
+  --dusk: #2b0f54;
+  /* Background sky. Swap these three to try other blends. */
+  --sky-top: #04122e; /* deep blue */
+  --sky-mid: #0e4a72;
+  --sky-horizon: #5fd3c4; /* seafoam */
+  --floor: #06101f;
+  --surface: rgba(20, 8, 44, 0.78);
+  --border: #4a2a7a;
+  --text: #d9cdf5;
+  --text-h: #ffffff;
+  --muted: #9a88c4;
+  --pink: #ff3cac; /* neon pink */
+  --cyan: #05d9e8;
+  --lcd: #05d9e8;
+  --lcd-bg: #07141f;
+  /* Neon-tube glow for the logo. */
+  --neon-pink:
+    0 0 4px color-mix(in srgb, var(--pink) 90%, transparent),
+    0 0 12px color-mix(in srgb, var(--pink) 70%, transparent),
+    0 0 28px color-mix(in srgb, var(--pink) 45%, transparent);
+
+  --sans: 'Inter Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Audiowide', var(--sans);
+  --logo: 'Monoton', var(--display);
+
+  font: 12.8px/1.6 var(--sans); /* 16px × 0.8, matching the other tools */
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--night);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: var(--cyan);
+}
+
+:focus-visible {
+  outline: 1.6px solid var(--cyan);
+  outline-offset: 1.6px;
+}
+
+/* ---------- Backdrop ---------- */
+
+/* Deep blue into a band of ocean blue at the top, seafoam down to the
+   horizon (90%), and a dark block below it. */
+.backdrop {
+  --horizon: 90%;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(
+    to bottom,
+    var(--sky-top) 0%,
+    var(--sky-mid) 10%,
+    var(--sky-mid) 45%, /* fade centred three-quarters down the sky (67.5%), */
+    var(--sky-horizon) var(--horizon), /* reaching full seafoam only at the horizon */
+    var(--floor) var(--horizon)
+  );
+}
+
+/* Flat grid over the sky, strongest near the horizon and fading out towards
+   the top. */
+.grid-flat {
+  position: absolute;
+  inset: 0 0 calc(100% - var(--horizon));
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--pink) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--pink) 35%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center bottom;
+  mask: linear-gradient(to top, #000, transparent 75%);
+}
+
+/* Perspective grid on the dark block: a plane hinged at the horizon, tilted
+   towards the viewer and scrolling, like a road into the horizon. Tilted 70deg,
+   the near edge comes 16vh * sin(70deg) = 15vh towards the viewer, which must
+   stay under the 30vh perspective distance or browsers drop the element.
+   Projected, it reaches about 11vh below the horizon, just past the bottom of
+   the screen. */
+.grid-floor {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  top: var(--horizon);
+  height: 16vh;
+  transform-origin: top center;
+  transform: perspective(30vh) rotateX(70deg);
+  background-image:
+    linear-gradient(to right, var(--pink) 1.5px, transparent 1.5px),
+    linear-gradient(to bottom, var(--pink) 1.5px, transparent 1.5px);
+  background-size: 38px 38px;
+  animation: grid-scroll 3.2s linear infinite;
+  filter: drop-shadow(0 0 3px var(--pink));
+}
+
+@keyframes grid-scroll {
+  to {
+    background-position: 0 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid-floor,
+  .meter {
+    animation: none !important;
+  }
+}
+
+/* ---------- Header and footer ---------- */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--logo);
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--pink);
+  text-decoration: none;
+  text-shadow: var(--neon-pink);
+}
+
+.logo-rw {
+  font-family: var(--sans);
+  font-size: 0.55em;
+  color: var(--cyan);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--cyan) 70%, transparent);
+}
+
+.header-links {
+  display: flex;
+  gap: 1.25rem;
+  font-family: var(--display);
+  font-size: 0.9rem;
+}
+
+.header-links a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.header-links a:hover {
+  color: var(--cyan);
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 1rem 1.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.tagline,
+.footer-info {
+  color: var(--cyan);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--cyan) 70%, transparent);
+}
+
+.tagline {
+  font-family: var(--display);
+}
+
+/* ---------- The deck ---------- */
+
+.stage {
+  flex: 1;
+  width: min(560px, 100% - 2.5rem);
+  margin: 2rem auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.display {
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 9.6px;
+  background: var(--lcd-bg);
+  box-shadow:
+    inset 0 0 24px rgba(5, 217, 232, 0.12),
+    0 0 24px color-mix(in srgb, var(--pink) 18%, transparent);
+  color: var(--lcd);
+}
+
+.display-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--display);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+}
+
+.display-label {
+  color: var(--pink);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--pink) 70%, transparent);
+}
+
+.display-main {
+  margin: 0.9rem 0 0;
+  min-height: 2.6em;
+  font-family: var(--display);
+  font-size: 1.6rem;
+  line-height: 1.3;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--lcd) 60%, transparent);
+}
+
+.display-sub {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+
+/* Faked VU meters. */
+.meters {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.4px;
+  height: 14px;
+}
+
+.meter {
+  width: 4px;
+  height: 20%;
+  background: linear-gradient(to top, var(--cyan), var(--pink));
+  border-radius: 1px;
+  opacity: 0.4;
+}
+
+.meters-on .meter {
+  opacity: 1;
+  animation: meter 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes meter {
+  from {
+    height: 15%;
+  }
+  to {
+    height: 100%;
+  }
+}
+
+.deck {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* Every deck button: cyan fill, neon pink border and icon, white label. */
+.deck-button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 6.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--pink);
+  border-radius: 6.4px;
+  /* Darker at the bottom like a moulded button. */
+  background: linear-gradient(to bottom, var(--lcd), color-mix(in srgb, var(--lcd) 70%, #000));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 3.2px 0 #0a0418,
+    0 0 16px color-mix(in srgb, var(--pink) 40%, transparent);
+  color: var(--text-h);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 80ms,
+    box-shadow 80ms,
+    filter 120ms;
+}
+
+.deck-button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.deck-button:active:not(:disabled) {
+  transform: translateY(2.4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 16px color-mix(in srgb, var(--pink) 40%, transparent);
+}
+
+.deck-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.deck-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--pink);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--pink) 70%, transparent);
+}
+
+.deck-label {
+  font-family: var(--display);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  /* A soft navy shadow keeps white text readable on the bright cyan. */
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--sky-top) 70%, transparent);
+}
+
+/* ---------- Tracklist (answer log) ---------- */
+
+.tracklist {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 9.6px;
+  background: var(--surface);
+  backdrop-filter: blur(6.4px);
+}
+
+.tracklist-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--display);
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+
+.tracklist-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.tracklist ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tracklist li {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.tracklist li:last-child {
+  border-bottom: 0;
+}
+
+.track-num {
+  font-family: var(--display);
+  color: var(--muted);
+}
+
+.track-answer {
+  font-family: var(--display);
+  font-size: 0.85rem;
+}
+
+.track-yes {
+  color: var(--cyan);
+}
+
+.track-no {
+  color: var(--pink);
+}
+
+.track-unsure {
+  color: var(--muted);
+}
+
+@media (max-width: 384px) {
+  .deck-button {
+    min-width: 5.5rem;
+  }
+}
