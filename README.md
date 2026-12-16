@@ -4,7 +4,7 @@
 
 Think of an artist and RWND guesses who it is by asking yes/no questions. Answer with the tape-deck buttons: ▶ yes, ■ no, ❚❚ not sure, and ◀◀ to rewind your last answer.
 
-[Play RWND](https://0x008080.github.io/RWND/)
+[Play RWND](https://rwnd.beyondbytecode.com/)
 
 ## How it guesses
 
