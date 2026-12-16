@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { findTrack, type Track } from '../itunes'
 
-// Previews are mastered loud; play them at half volume.
-const PREVIEW_VOLUME = 0.5
+// Previews are mastered loud; play them at a quarter volume.
+const PREVIEW_VOLUME = 0.25
 
 type State =
   | { kind: 'loading' }
