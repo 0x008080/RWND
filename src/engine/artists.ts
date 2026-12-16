@@ -35,6 +35,8 @@ export type Artist = {
   halftime?: true // played the Super Bowl halftime show, headlining or as a guest
   aoty?: true // won the Grammy for Album of the Year as the lead artist
   actor?: true // has a real acting career, film or TV
+  // Other names players might type on the stumped screen.
+  aka?: string[]
   // English Wikipedia article title, when it isn't just the name
   // (e.g. 'Queen (band)'). Used by scripts/fetch-pageviews.mjs.
   wiki?: string
@@ -78,7 +80,7 @@ export const ARTISTS: Artist[] = [
   { name: 'Britney Spears', kind: 'solo', gender: 'female', region: 'us', debut: 1999, genres: ['pop'], halftime: true },
   { name: 'Christina Aguilera', kind: 'solo', gender: 'female', region: 'us', debut: 1999, genres: ['pop'], halftime: true, actor: true },
   { name: 'Justin Timberlake', kind: 'solo', gender: 'male', region: 'us', debut: 2002, genres: ['pop'], halftime: true, actor: true },
-  { name: 'NSYNC', kind: 'group', gender: 'male', region: 'us', debut: 1997, genres: ['pop'], splitUp: true, halftime: true },
+  { name: 'NSYNC', kind: 'group', gender: 'male', region: 'us', debut: 1997, genres: ['pop'], splitUp: true, halftime: true, aka: ['*NSYNC', 'N Sync'] },
   { name: 'Backstreet Boys', kind: 'group', gender: 'male', region: 'us', debut: 1996, genres: ['pop'] },
   { name: 'Spice Girls', kind: 'group', gender: 'female', region: 'uk', debut: 1996, genres: ['pop'], splitUp: true },
   { name: 'One Direction', kind: 'group', gender: 'male', region: 'uk', debut: 2011, genres: ['pop'], splitUp: true },
@@ -107,7 +109,7 @@ export const ARTISTS: Artist[] = [
   { name: 'Drake', kind: 'solo', gender: 'male', region: 'canada', debut: 2009, genres: ['hip-hop', 'rnb'], actor: true, wiki: 'Drake (musician)' },
   { name: 'Kendrick Lamar', kind: 'solo', gender: 'male', region: 'us', debut: 2011, genres: ['hip-hop'], halftime: true },
   { name: 'Eminem', kind: 'solo', gender: 'male', region: 'us', debut: 1996, genres: ['hip-hop'], halftime: true, actor: true },
-  { name: 'Kanye West', kind: 'solo', gender: 'male', region: 'us', debut: 2004, genres: ['hip-hop'] },
+  { name: 'Kanye West', kind: 'solo', gender: 'male', region: 'us', debut: 2004, genres: ['hip-hop'], aka: ['Ye'] },
   { name: 'Doja Cat', kind: 'solo', gender: 'female', region: 'us', debut: 2018, genres: ['pop', 'hip-hop'] },
   { name: 'Travis Scott', kind: 'solo', gender: 'male', region: 'us', debut: 2015, genres: ['hip-hop'], halftime: true },
   { name: 'Post Malone', kind: 'solo', gender: 'male', region: 'us', debut: 2016, genres: ['hip-hop', 'pop'] },
@@ -120,14 +122,14 @@ export const ARTISTS: Artist[] = [
   { name: 'Megan Thee Stallion', kind: 'solo', gender: 'female', region: 'us', debut: 2019, genres: ['hip-hop'] },
   { name: 'Missy Elliott', kind: 'solo', gender: 'female', region: 'us', debut: 1997, genres: ['hip-hop'], halftime: true },
   { name: 'Lauryn Hill', kind: 'solo', gender: 'female', region: 'us', debut: 1998, genres: ['hip-hop', 'rnb'], aoty: true },
-  { name: '2Pac', kind: 'solo', gender: 'male', region: 'us', debut: 1991, genres: ['hip-hop'], died: true, actor: true, wiki: 'Tupac Shakur' },
-  { name: 'The Notorious B.I.G.', kind: 'solo', gender: 'male', region: 'us', debut: 1994, genres: ['hip-hop'], died: true },
+  { name: '2Pac', kind: 'solo', gender: 'male', region: 'us', debut: 1991, genres: ['hip-hop'], died: true, actor: true, wiki: 'Tupac Shakur', aka: ['Tupac', 'Tupac Shakur'] },
+  { name: 'The Notorious B.I.G.', kind: 'solo', gender: 'male', region: 'us', debut: 1994, genres: ['hip-hop'], died: true, aka: ['Biggie', 'Biggie Smalls'] },
   { name: 'Snoop Dogg', kind: 'solo', gender: 'male', region: 'us', debut: 1993, genres: ['hip-hop'], halftime: true, actor: true },
   { name: 'Dr. Dre', kind: 'solo', gender: 'male', region: 'us', debut: 1992, genres: ['hip-hop'], halftime: true },
   { name: 'Lil Wayne', kind: 'solo', gender: 'male', region: 'us', debut: 1999, genres: ['hip-hop'] },
   { name: 'J. Cole', kind: 'solo', gender: 'male', region: 'us', debut: 2011, genres: ['hip-hop'] },
   { name: 'Tyler, the Creator', kind: 'solo', gender: 'male', region: 'us', debut: 2009, genres: ['hip-hop', 'alternative'] },
-  { name: 'Childish Gambino', kind: 'solo', gender: 'male', region: 'us', debut: 2011, genres: ['hip-hop', 'rnb'], actor: true },
+  { name: 'Childish Gambino', kind: 'solo', gender: 'male', region: 'us', debut: 2011, genres: ['hip-hop', 'rnb'], actor: true, aka: ['Donald Glover'] },
   { name: 'Lil Nas X', kind: 'solo', gender: 'male', region: 'us', debut: 2019, genres: ['hip-hop', 'pop'] },
   { name: 'OutKast', kind: 'group', gender: 'male', region: 'us', debut: 1994, genres: ['hip-hop'], splitUp: true, aoty: true },
   { name: 'Black Eyed Peas', kind: 'group', gender: 'mixed', region: 'us', debut: 1998, genres: ['hip-hop', 'pop'], halftime: true },

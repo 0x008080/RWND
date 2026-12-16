@@ -101,3 +101,14 @@ export function nextStep(artists: Artist[], history: Move[], priors = priorWeigh
   if (shouldGuess) return { kind: 'guess', artist: artists[top], confidence }
   return { kind: 'ask', question: q.question, number: answered + 1 }
 }
+
+// For the stumped screen: the answers that contradict what RWND knows about
+// `artist`. "Not sure" never contradicts anything.
+export function mismatches(artist: Artist, history: Move[]): { question: Question; answer: 'yes' | 'no' }[] {
+  return history.flatMap((m) => {
+    if (m.type !== 'answer' || m.answer === 'unsure') return []
+    const question = QUESTIONS_BY_ID.get(m.questionId)
+    if (!question || question.test(artist) === (m.answer === 'yes')) return []
+    return [{ question, answer: m.answer }]
+  })
+}
