@@ -12,7 +12,7 @@ Every artist starts with a weight based on how popular they are, so when the ans
 
 Everything is derived from the list of moves, so rewinding just drops the last one.
 
-The artist list in `src/engine/artists.ts` is hand-written seed data for now. It will be replaced by a snapshot generated from MusicBrainz and Wikidata.
+The artist list in `src/engine/artists.ts` is hand-written: about 150 mainstream artists across pop, R&B, hip-hop, rock, country, electronic, Latin, K-pop and Afrobeats. Besides genre, region, gender and debut year, the questions cover a few fun traits: whether they've passed away or split up, played the Super Bowl halftime show, won Album of the Year, or act. It may later be generated from MusicBrainz and Wikidata.
 
 ### Popularity
 

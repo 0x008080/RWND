@@ -25,11 +25,15 @@ export const QUESTIONS: Question[] = [
   region('canada', 'Are they from Canada?'),
   region('latin', 'Are they from Latin America or Puerto Rico?'),
   region('korea', 'Are they from South Korea?'),
-  region('europe', 'Are they from mainland Europe?'),
+  region('europe', 'Are they from Europe, outside the UK?'),
+  region('africa', 'Are they from Africa?'),
+  region('australia', 'Are they from Australia or New Zealand?'),
 
+  before(1970),
   before(1980),
   before(1990),
   before(2000),
+  before(2005),
   before(2010),
   before(2015),
   before(2020),
@@ -44,6 +48,14 @@ export const QUESTIONS: Question[] = [
   genre('kpop', 'Is it K-pop?'),
   genre('metal', 'Are they metal?'),
   genre('alternative', 'Would you call them alternative or indie?'),
+  genre('afrobeats', 'Is it Afrobeats?'),
+  genre('reggae', 'Is it reggae?'),
+
+  { id: 'died', text: 'Have they passed away?', test: (a) => a.died === true },
+  { id: 'split-up', text: 'Has the group split up for good?', test: (a) => a.splitUp === true },
+  { id: 'halftime', text: 'Have they played the Super Bowl halftime show?', test: (a) => a.halftime === true },
+  { id: 'aoty', text: 'Have they won the Grammy for Album of the Year?', test: (a) => a.aoty === true },
+  { id: 'actor', text: 'Are they known for acting too?', test: (a) => a.actor === true },
 ]
 
 export const QUESTIONS_BY_ID = new Map(QUESTIONS.map((q) => [q.id, q]))
