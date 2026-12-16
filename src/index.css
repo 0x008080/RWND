@@ -2,11 +2,12 @@
 :root {
   --night: #0b0221;
   --dusk: #2b0f54;
-  /* Background sky. Swap these three to try other blends. */
-  --sky-top: #04122e; /* deep blue */
-  --sky-mid: #0e4a72;
-  --sky-horizon: #5fd3c4; /* seafoam */
-  --floor: #06101f;
+  /* Background sky: carbon black behind the nav bar, fading down to ocean blue
+     at the horizon. */
+  --sky-top: #101113; /* carbon black */
+  --sky-horizon: #0e4a72; /* ocean blue */
+  --floor: #121316;
+  --navy: #04122e;
   --surface: rgba(20, 8, 44, 0.78);
   --border: #4a2a7a;
   --text: #d9cdf5;
@@ -18,15 +19,15 @@
   --lcd-bg: #07141f;
   /* Neon-tube glow for the logo. */
   --neon-pink:
-    0 0 4px color-mix(in srgb, var(--pink) 90%, transparent),
-    0 0 12px color-mix(in srgb, var(--pink) 70%, transparent),
-    0 0 28px color-mix(in srgb, var(--pink) 45%, transparent);
+    0 0 3.6px color-mix(in srgb, var(--pink) 90%, transparent),
+    0 0 10.8px color-mix(in srgb, var(--pink) 70%, transparent),
+    0 0 25.2px color-mix(in srgb, var(--pink) 45%, transparent);
 
   --sans: 'Inter Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
   --display: 'Audiowide', var(--sans);
   --logo: 'Monoton', var(--display);
 
-  font: 12.8px/1.6 var(--sans); /* 16px × 0.8, matching the other tools */
+  font: 11.52px/1.6 var(--sans); /* 16px × 0.8 × 0.9: sized as it looked at 90% browser zoom */
   color-scheme: dark;
   color: var(--text);
   background: var(--night);
@@ -55,8 +56,8 @@ a {
 }
 
 :focus-visible {
-  outline: 1.6px solid var(--cyan);
-  outline-offset: 1.6px;
+  outline: 1.44px solid var(--cyan);
+  outline-offset: 1.44px;
 }
 
 /* ---------- Backdrop ---------- */
@@ -73,9 +74,8 @@ a {
   background: linear-gradient(
     to bottom,
     var(--sky-top) 0%,
-    var(--sky-mid) 10%,
-    var(--sky-mid) 45%, /* fade centred three-quarters down the sky (67.5%), */
-    var(--sky-horizon) var(--horizon), /* reaching full seafoam only at the horizon */
+    var(--sky-top) 7%, /* solid carbon behind the nav bar, */
+    var(--sky-horizon) var(--horizon), /* then a long fade to full ocean blue at the horizon */
     var(--floor) var(--horizon)
   );
 }
@@ -88,7 +88,7 @@ a {
   background-image:
     linear-gradient(to right, color-mix(in srgb, var(--pink) 35%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in srgb, var(--pink) 35%, transparent) 1px, transparent 1px);
-  background-size: 40px 40px;
+  background-size: 36px 36px;
   background-position: center bottom;
   mask: linear-gradient(to top, #000, transparent 75%);
 }
@@ -108,23 +108,31 @@ a {
   transform-origin: top center;
   transform: perspective(30vh) rotateX(70deg);
   background-image:
-    linear-gradient(to right, var(--pink) 1.5px, transparent 1.5px),
-    linear-gradient(to bottom, var(--pink) 1.5px, transparent 1.5px);
-  background-size: 38px 38px;
+    linear-gradient(to right, var(--pink) 1.35px, transparent 1.35px),
+    linear-gradient(to bottom, var(--pink) 1.35px, transparent 1.35px);
+  background-size: 34.2px 34.2px;
   animation: grid-scroll 3.2s linear infinite;
-  filter: drop-shadow(0 0 3px var(--pink));
+  filter: drop-shadow(0 0 2.7px var(--pink));
 }
 
 @keyframes grid-scroll {
   to {
-    background-position: 0 38px;
+    background-position: 0 34.2px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .grid-floor,
-  .meter {
+  .meter,
+  .tape-reel,
+  .display-main,
+  .rew-streak {
     animation: none !important;
+  }
+
+  .rew-streak,
+  .track-ghost {
+    display: none;
   }
 }
 
@@ -154,7 +162,7 @@ a {
   font-family: var(--sans);
   font-size: 0.55em;
   color: var(--cyan);
-  text-shadow: 0 0 10px color-mix(in srgb, var(--cyan) 70%, transparent);
+  text-shadow: 0 0 9px color-mix(in srgb, var(--cyan) 70%, transparent);
 }
 
 .header-links {
@@ -186,7 +194,7 @@ a {
 .tagline,
 .footer-info {
   color: var(--cyan);
-  text-shadow: 0 0 10px color-mix(in srgb, var(--cyan) 70%, transparent);
+  text-shadow: 0 0 9px color-mix(in srgb, var(--cyan) 70%, transparent);
 }
 
 .tagline {
@@ -197,7 +205,7 @@ a {
 
 .stage {
   flex: 1;
-  width: min(560px, 100% - 2.5rem);
+  width: min(504px, 100% - 2.5rem);
   margin: 2rem auto;
   display: flex;
   flex-direction: column;
@@ -205,28 +213,43 @@ a {
 }
 
 .display {
+  position: relative;
+  overflow: hidden;
   padding: 1rem 1.25rem 1.25rem;
   border: 1px solid var(--border);
-  border-radius: 9.6px;
+  border-radius: 8.64px;
   background: var(--lcd-bg);
   box-shadow:
-    inset 0 0 24px rgba(5, 217, 232, 0.12),
-    0 0 24px color-mix(in srgb, var(--pink) 18%, transparent);
+    inset 0 0 21.6px rgba(5, 217, 232, 0.12),
+    0 0 21.6px color-mix(in srgb, var(--pink) 18%, transparent);
   color: var(--lcd);
 }
 
 .display-top {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   font-family: var(--display);
   font-size: 0.85rem;
   letter-spacing: 0.1em;
 }
 
+.display-labels {
+  display: inline-grid;
+  justify-self: start;
+}
+
+.display-labels > * {
+  grid-area: 1 / 1;
+}
+
+.display-top .meters {
+  justify-self: end;
+}
+
 .display-label {
   color: var(--pink);
-  text-shadow: 0 0 8px color-mix(in srgb, var(--pink) 70%, transparent);
+  text-shadow: 0 0 7.2px color-mix(in srgb, var(--pink) 70%, transparent);
 }
 
 .display-main {
@@ -235,7 +258,7 @@ a {
   font-family: var(--display);
   font-size: 1.6rem;
   line-height: 1.3;
-  text-shadow: 0 0 10px color-mix(in srgb, var(--lcd) 60%, transparent);
+  text-shadow: 0 0 9px color-mix(in srgb, var(--lcd) 60%, transparent);
 }
 
 .display-sub {
@@ -243,16 +266,168 @@ a {
   color: var(--muted);
 }
 
+/* ---------- Rewind: tape reels, REW flash, scrub, scanline ---------- */
+
+.tape-reels {
+  display: inline-flex;
+  gap: 0.9rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--lcd) 25%, transparent);
+  border-radius: 4.32px;
+}
+
+/* A reel: rim, hub, and three spokes so the turning shows. */
+.tape-reel {
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 1.44px solid color-mix(in srgb, var(--lcd) 70%, transparent);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--lcd) 0 18%, transparent 19%),
+    conic-gradient(
+      from 0deg,
+      var(--lcd) 0 6deg,
+      transparent 6deg 120deg,
+      var(--lcd) 120deg 126deg,
+      transparent 126deg 240deg,
+      var(--lcd) 240deg 246deg,
+      transparent 246deg
+    );
+  opacity: 0.55;
+}
+
+.tape-reels-on .tape-reel {
+  opacity: 1;
+  animation: reel-turn 2.4s linear infinite;
+}
+
+.tape-reels.rewound .tape-reel {
+  animation: reel-rew 0.6s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+.tape-reels-on.rewound .tape-reel {
+  animation:
+    reel-rew 0.6s cubic-bezier(0.2, 0.6, 0.3, 1),
+    reel-turn 2.4s linear 0.6s infinite;
+}
+
+@keyframes reel-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes reel-rew {
+  from {
+    rotate: 0turn;
+    opacity: 1;
+  }
+  to {
+    rotate: -3turn;
+  }
+}
+
+.display-rew {
+  opacity: 0;
+  color: var(--cyan);
+  text-shadow: 0 0 7.2px color-mix(in srgb, var(--cyan) 80%, transparent);
+}
+
+.display-labels.rewound .display-rew {
+  animation: rew-flash 0.7s steps(1) forwards;
+}
+
+.display-labels.rewound .display-label {
+  animation: rew-label 0.7s steps(1) forwards;
+}
+
+/* REW shows, blinks once, then hands straight back to the label. */
+@keyframes rew-flash {
+  0% {
+    opacity: 1;
+  }
+  15% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rew-label {
+  0% {
+    opacity: 0;
+  }
+  60%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* The question text scrubs back: it slides in from the right with a
+   pink/cyan split and a smear, then settles. */
+.display-main.rewound {
+  animation: rew-scrub 0.45s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@keyframes rew-scrub {
+  0% {
+    opacity: 0;
+    transform: translateX(12.6px) skewX(-8deg);
+    filter: blur(1.8px);
+    text-shadow:
+      -5.4px 0 color-mix(in srgb, var(--pink) 80%, transparent),
+      5.4px 0 color-mix(in srgb, var(--cyan) 80%, transparent);
+  }
+  35% {
+    opacity: 1;
+    transform: translateX(-4.5px) skewX(4deg);
+    filter: blur(0.6px);
+    text-shadow:
+      -2.7px 0 color-mix(in srgb, var(--pink) 70%, transparent),
+      2.7px 0 color-mix(in srgb, var(--cyan) 70%, transparent);
+  }
+  70% {
+    transform: translateX(1.35px);
+  }
+}
+
+/* A bright scanline sweeping right to left across the LCD. */
+.rew-streak {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to left,
+    transparent 0%,
+    color-mix(in srgb, var(--cyan) 22%, transparent) 8%,
+    color-mix(in srgb, var(--text-h) 18%, transparent) 10%,
+    transparent 22%
+  );
+  transform: translateX(100%);
+  animation: rew-streak 0.5s ease-out forwards;
+}
+
+@keyframes rew-streak {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
 /* Faked VU meters. */
 .meters {
   display: inline-flex;
   align-items: flex-end;
-  gap: 2.4px;
-  height: 14px;
+  gap: 2.16px;
+  height: 12.6px;
 }
 
 .meter {
-  width: 4px;
+  width: 3.6px;
   height: 20%;
   background: linear-gradient(to top, var(--cyan), var(--pink));
   border-radius: 1px;
@@ -289,13 +464,13 @@ a {
   min-width: 6.5rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--pink);
-  border-radius: 6.4px;
+  border-radius: 5.76px;
   /* Darker at the bottom like a moulded button. */
   background: linear-gradient(to bottom, var(--lcd), color-mix(in srgb, var(--lcd) 70%, #000));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 3.2px 0 #0a0418,
-    0 0 16px color-mix(in srgb, var(--pink) 40%, transparent);
+    0 2.88px 0 #0a0418,
+    0 0 14.4px color-mix(in srgb, var(--pink) 40%, transparent);
   color: var(--text-h);
   font: inherit;
   cursor: pointer;
@@ -310,10 +485,10 @@ a {
 }
 
 .deck-button:active:not(:disabled) {
-  transform: translateY(2.4px);
+  transform: translateY(2.16px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 0 16px color-mix(in srgb, var(--pink) 40%, transparent);
+    0 0 14.4px color-mix(in srgb, var(--pink) 40%, transparent);
 }
 
 .deck-button:disabled {
@@ -325,7 +500,7 @@ a {
   font-size: 1.3rem;
   line-height: 1;
   color: var(--pink);
-  text-shadow: 0 0 8px color-mix(in srgb, var(--pink) 70%, transparent);
+  text-shadow: 0 0 7.2px color-mix(in srgb, var(--pink) 70%, transparent);
 }
 
 .deck-label {
@@ -333,7 +508,7 @@ a {
   font-size: 0.8rem;
   letter-spacing: 0.05em;
   /* A soft navy shadow keeps white text readable on the bright cyan. */
-  text-shadow: 0 1px 2px color-mix(in srgb, var(--sky-top) 70%, transparent);
+  text-shadow: 0 1px 1.8px color-mix(in srgb, var(--navy) 70%, transparent);
 }
 
 /* ---------- Tracklist (answer log) ---------- */
@@ -341,9 +516,9 @@ a {
 .tracklist {
   padding: 1rem 1.25rem;
   border: 1px solid var(--border);
-  border-radius: 9.6px;
-  background: var(--surface);
-  backdrop-filter: blur(6.4px);
+  border-radius: 8.64px;
+  /* Same black as the LCD above it. */
+  background: var(--lcd-bg);
 }
 
 .tracklist-title {
@@ -375,8 +550,34 @@ a {
   border-bottom: 1px dashed color-mix(in srgb, var(--border) 70%, transparent);
 }
 
-.tracklist li:last-child {
+.tracklist li:last-child,
+.tracklist li:has(+ .track-ghost) {
   border-bottom: 0;
+}
+
+/* The line just rewound slides back out of the list and folds away. */
+.track-ghost {
+  overflow: hidden;
+  animation: track-out 0.45s ease-in forwards;
+}
+
+@keyframes track-out {
+  0% {
+    max-height: 4em;
+    opacity: 1;
+    transform: none;
+  }
+  60% {
+    max-height: 4em;
+    opacity: 0;
+    transform: translateX(-35%);
+  }
+  100% {
+    max-height: 0;
+    padding-block: 0;
+    opacity: 0;
+    transform: translateX(-35%);
+  }
 }
 
 .track-num {
@@ -401,10 +602,170 @@ a {
   color: var(--muted);
 }
 
-@media (max-width: 384px) {
+@media (max-width: 345.6px) {
   .deck-button {
     min-width: 5.5rem;
   }
+}
+
+/* ---------- Stumped: who was it? ---------- */
+
+.stumped {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--pink);
+  border-radius: 8.64px;
+  background: var(--surface);
+  backdrop-filter: blur(5.76px);
+  box-shadow: 0 0 21.6px color-mix(in srgb, var(--pink) 30%, transparent);
+}
+
+.stumped p {
+  margin: 0;
+}
+
+.stumped-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.stumped-title {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  color: var(--text-h);
+}
+
+.stumped-text {
+  color: var(--text);
+}
+
+.stumped-row {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.stumped-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 5.76px;
+  background: var(--lcd-bg);
+  box-shadow: inset 0 0 14.4px rgba(5, 217, 232, 0.1);
+  color: var(--lcd);
+  font: inherit;
+  font-family: var(--display);
+  /* 16px stops iOS zooming in when the box is focused. */
+  font-size: max(1rem, 16px);
+}
+
+.stumped-input::placeholder {
+  color: color-mix(in srgb, var(--lcd) 45%, transparent);
+}
+
+.stumped-input:focus-visible {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow:
+    inset 0 0 14.4px rgba(5, 217, 232, 0.15),
+    0 0 9px color-mix(in srgb, var(--cyan) 40%, transparent);
+}
+
+.stumped-submit {
+  padding: 0 1rem;
+  border: 1px solid var(--pink);
+  border-radius: 5.76px;
+  background: linear-gradient(to bottom, var(--lcd), color-mix(in srgb, var(--lcd) 70%, #000));
+  box-shadow: 0 0 10.8px color-mix(in srgb, var(--pink) 40%, transparent);
+  color: var(--text-h);
+  font: inherit;
+  font-family: var(--display);
+  text-shadow: 0 1px 1.8px rgba(4, 18, 46, 0.6);
+  cursor: pointer;
+}
+
+.stumped-submit:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.stumped-submit:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.stumped-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stumped-options button {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lcd-bg) 80%, transparent);
+  color: var(--cyan);
+  font: inherit;
+  cursor: pointer;
+}
+
+.stumped-options button:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 7.2px color-mix(in srgb, var(--cyan) 35%, transparent);
+}
+
+.stumped-crossed {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stumped-crossed li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.stumped-crossed li:last-child {
+  border-bottom: 0;
+}
+
+.stumped-said {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.stumped-said span {
+  font-family: var(--display);
+}
+
+.stumped-links a {
+  font-family: var(--display);
+  font-size: 0.85rem;
+}
+
+.stumped-again {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.stumped-again:hover {
+  color: var(--text);
 }
 
 /* ---------- Reveal: album art, preview, Apple Music link ---------- */
@@ -415,18 +776,18 @@ a {
   align-items: center;
   padding: 1rem;
   border: 1px solid var(--pink);
-  border-radius: 9.6px;
+  border-radius: 8.64px;
   background: var(--surface);
-  backdrop-filter: blur(6.4px);
-  box-shadow: 0 0 24px color-mix(in srgb, var(--pink) 30%, transparent);
+  backdrop-filter: blur(5.76px);
+  box-shadow: 0 0 21.6px color-mix(in srgb, var(--pink) 30%, transparent);
 }
 
 .reveal-art {
   width: 9.5rem;
   aspect-ratio: 1;
   flex: none;
-  border-radius: 6.4px;
-  box-shadow: 0 0 16px color-mix(in srgb, var(--cyan) 35%, transparent);
+  border-radius: 5.76px;
+  box-shadow: 0 0 14.4px color-mix(in srgb, var(--cyan) 35%, transparent);
 }
 
 .reveal-body {
@@ -475,11 +836,11 @@ a {
   border: 1px solid var(--pink);
   border-radius: 50%;
   background: linear-gradient(to bottom, var(--lcd), color-mix(in srgb, var(--lcd) 70%, #000));
-  box-shadow: 0 0 12px color-mix(in srgb, var(--pink) 40%, transparent);
+  box-shadow: 0 0 10.8px color-mix(in srgb, var(--pink) 40%, transparent);
   color: var(--pink);
   font: inherit;
   font-size: 1rem;
-  text-shadow: 0 0 6px color-mix(in srgb, var(--pink) 70%, transparent);
+  text-shadow: 0 0 5.4px color-mix(in srgb, var(--pink) 70%, transparent);
   cursor: pointer;
 }
 
@@ -489,7 +850,7 @@ a {
 
 .reveal-progress {
   flex: 1;
-  height: 4.8px;
+  height: 4.32px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--border) 80%, transparent);
   overflow: hidden;
@@ -521,7 +882,7 @@ a {
 .reel {
   width: 1.4rem;
   height: 1.4rem;
-  border: 2.4px dotted var(--cyan);
+  border: 2.16px dotted var(--cyan);
   border-radius: 50%;
   animation: reel-spin 1.2s linear infinite;
 }
@@ -532,7 +893,7 @@ a {
   }
 }
 
-@media (max-width: 384px) {
+@media (max-width: 345.6px) {
   .reveal {
     flex-direction: column;
     text-align: center;

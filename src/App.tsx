@@ -5,24 +5,36 @@ import { QUESTIONS_BY_ID } from './engine/questions'
 import { Deck } from './components/Deck'
 import { Display } from './components/Display'
 import { Reveal } from './components/Reveal'
+import { Stumped } from './components/Stumped'
 import { TrackList } from './components/TrackList'
-
-const REPO_URL = 'https://github.com/0x008080/RWND'
-// TODO: replace with the portfolio's URL once it's deployed.
-const PORTFOLIO_URL = '#'
+import { PORTFOLIO_URL, REPO_URL } from './links'
+import { playRewind } from './sfx'
+import type { Track } from './components/TrackList'
 
 type Phase = 'start' | 'playing' | 'won'
+
+// A move as a line on the Side A tracklist.
+function toTrack(m: Move): Track {
+  return m.type === 'answer'
+    ? { text: QUESTIONS_BY_ID.get(m.questionId)?.text ?? m.questionId, answer: m.answer }
+    : { text: `Is it ${m.artist}?`, answer: 'no' }
+}
 
 export default function App() {
   const [phase, setPhase] = useState<Phase>('start')
   const [history, setHistory] = useState<Move[]>([])
   // Whether the reveal's preview is playing (drives the VU meters).
   const [musicPlaying, setMusicPlaying] = useState(false)
+  // Counts rewinds; each new value replays the rewind animation.
+  const [rewinds, setRewinds] = useState(0)
+  // The tracklist line just rewound, shown sliding out.
+  const [ghost, setGhost] = useState<Track | null>(null)
   const step = useMemo(() => nextStep(ARTISTS, history), [history])
 
   const answer = useCallback(
     (a: Answer) => {
       if (phase !== 'playing') return
+      setGhost(null)
       if (step.kind === 'ask') {
         setHistory((h) => [...h, { type: 'answer', questionId: step.question.id, answer: a }])
       } else if (step.kind === 'guess') {
@@ -35,11 +47,17 @@ export default function App() {
 
   const rewind = useCallback(() => {
     if (phase === 'won') setPhase('playing')
-    else setHistory((h) => h.slice(0, -1))
-  }, [phase])
+    else if (history.length > 0) {
+      setGhost(toTrack(history[history.length - 1]))
+      setHistory(history.slice(0, -1))
+    } else return
+    setRewinds((n) => n + 1)
+    playRewind()
+  }, [phase, history])
 
   const restart = useCallback(() => {
     setHistory([])
+    setGhost(null)
     setPhase('playing')
   }, [])
 
@@ -47,6 +65,8 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return
+      // Leave typing alone (the stumped screen's "Who was it?" box).
+      if (e.target instanceof HTMLInputElement) return
       const k = e.key.toLowerCase()
       if (phase !== 'playing') {
         if (k === 'enter' || k === ' ') {
@@ -67,11 +87,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [phase, answer, rewind, restart])
 
-  const log = history.map((m) =>
-    m.type === 'answer'
-      ? { text: QUESTIONS_BY_ID.get(m.questionId)?.text ?? m.questionId, answer: m.answer }
-      : { text: `Is it ${m.artist}?`, answer: 'no' as const },
-  )
+  const log = history.map(toTrack)
 
   return (
     <>
@@ -94,9 +110,12 @@ export default function App() {
       </header>
 
       <main className="stage">
-        <Display phase={phase} step={step} tracks={history.length} musicPlaying={musicPlaying} />
+        <Display phase={phase} step={step} tracks={history.length} musicPlaying={musicPlaying} rewinds={rewinds} />
         {phase === 'won' && step.kind === 'guess' && (
           <Reveal key={step.artist.name} artist={step.artist.name} onPlayingChange={setMusicPlaying} />
+        )}
+        {phase === 'playing' && step.kind === 'stumped' && (
+          <Stumped key={history.length} artists={ARTISTS} history={history} onPlayingChange={setMusicPlaying} />
         )}
         <Deck
           phase={phase}
@@ -106,7 +125,7 @@ export default function App() {
           onRewind={rewind}
           onStart={restart}
         />
-        {phase !== 'start' && <TrackList tracks={log} />}
+        {phase !== 'start' && <TrackList tracks={log} ghost={ghost} ghostKey={rewinds} />}
       </main>
 
       <footer className="site-footer">

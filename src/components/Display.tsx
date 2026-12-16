@@ -1,10 +1,17 @@
 import type { Step } from '../engine/engine'
 
-type Props = { phase: 'start' | 'playing' | 'won'; step: Step; tracks: number; musicPlaying: boolean }
+type Props = {
+  phase: 'start' | 'playing' | 'won'
+  step: Step
+  tracks: number
+  musicPlaying: boolean
+  // Counts rewinds: each change replays the rewind animation.
+  rewinds: number
+}
 
 // The deck's LCD: counter on the left, fake VU meters on the right, and the
 // current question, guess or result in the middle.
-export function Display({ phase, step, tracks, musicPlaying }: Props) {
+export function Display({ phase, step, tracks, musicPlaying, rewinds }: Props) {
   let label: string
   let main: string
   let sub: string | null = null
@@ -27,21 +34,46 @@ export function Display({ phase, step, tracks, musicPlaying }: Props) {
   } else {
     label = 'STUMPED'
     main = 'You got me.'
-    sub = 'That artist isn’t on any of my tapes yet. Rewind a step or start over.'
+    sub = 'Tell me who it was, or rewind a step and try again.'
   }
 
-  // Meters bounce while the game runs, and on the reveal while the song plays.
-  const metersOn = phase === 'won' ? musicPlaying : phase === 'playing' && step.kind !== 'stumped'
+  // Meters bounce while the game runs, and whenever a preview is playing.
+  const metersOn = musicPlaying || (phase === 'playing' && step.kind !== 'stumped')
+
+  // Keying on `rewinds` remounts these pieces on each rewind, which restarts
+  // their one-shot CSS animations. Before the first rewind they don't animate.
+  const rew = rewinds > 0 ? ' rewound' : ''
 
   return (
     <section className="display" aria-live="polite">
+      {rewinds > 0 && <span key={`streak-${rewinds}`} className="rew-streak" aria-hidden="true" />}
       <div className="display-top">
-        <span className="display-label">{label}</span>
+        <span key={`label-${rewinds}`} className={`display-labels${rew}`}>
+          <span className="display-label">{label}</span>
+          <span className="display-rew" aria-hidden="true">
+            ◀◀ REW
+          </span>
+        </span>
+        <TapeReels key={`reels-${rewinds}`} spinning={metersOn} rewound={rewinds > 0} />
         <Meters active={metersOn} />
       </div>
-      <p className="display-main">{main}</p>
+      <p key={`main-${rewinds}`} className={`display-main${rew}`}>
+        {main}
+      </p>
       {sub && <p className="display-sub">{sub}</p>}
     </section>
+  )
+}
+
+// The cassette window: two reels that turn while playing and spin back hard
+// on a rewind.
+function TapeReels({ spinning, rewound }: { spinning: boolean; rewound: boolean }) {
+  const cls = ['tape-reels', spinning && 'tape-reels-on', rewound && 'rewound'].filter(Boolean).join(' ')
+  return (
+    <span className={cls} aria-hidden="true">
+      <span className="tape-reel" />
+      <span className="tape-reel" />
+    </span>
   )
 }
 
