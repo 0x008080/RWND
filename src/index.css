@@ -126,8 +126,15 @@ a {
   .meter,
   .tape-reel,
   .display-main,
-  .rew-streak {
+  .rew-streak,
+  .win-flash,
+  .logo,
+  .logo-win {
     animation: none !important;
+  }
+
+  .counter-strip {
+    transition: none;
   }
 
   .rew-streak,
@@ -158,6 +165,72 @@ a {
   text-shadow: var(--neon-pink);
 }
 
+.logo {
+  animation: neon-on 1.4s steps(1) both;
+}
+
+/* A neon tube warming up: a few stuttering flickers, then steady. Once. */
+@keyframes neon-on {
+  0% {
+    opacity: 0.15;
+    text-shadow: none;
+  }
+  8% {
+    opacity: 1;
+    text-shadow: var(--neon-pink);
+  }
+  12% {
+    opacity: 0.2;
+    text-shadow: none;
+  }
+  30% {
+    opacity: 1;
+    text-shadow: var(--neon-pink);
+  }
+  34% {
+    opacity: 0.35;
+    text-shadow: none;
+  }
+  40%,
+  55% {
+    opacity: 1;
+    text-shadow: var(--neon-pink);
+  }
+  58% {
+    opacity: 0.6;
+    text-shadow: none;
+  }
+  62%,
+  100% {
+    opacity: 1;
+    text-shadow: var(--neon-pink);
+  }
+}
+
+/* On a win the tube surges brighter a few times. */
+.logo-win {
+  animation: neon-surge 1.2s ease-out;
+}
+
+@keyframes neon-surge {
+  0%,
+  40%,
+  80% {
+    text-shadow:
+      0 0 6px var(--pink),
+      0 0 18px var(--pink),
+      0 0 44px color-mix(in srgb, var(--pink) 80%, transparent),
+      0 0 80px color-mix(in srgb, var(--pink) 50%, transparent);
+    color: #ffd6ee;
+  }
+  20%,
+  60%,
+  100% {
+    text-shadow: var(--neon-pink);
+    color: var(--pink);
+  }
+}
+
 .logo-rw {
   font-family: var(--sans);
   font-size: 0.55em;
@@ -179,6 +252,29 @@ a {
 
 .header-links a:hover {
   color: var(--cyan);
+}
+
+.header-links {
+  align-items: center;
+}
+
+.sound-toggle {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sound-toggle[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--cyan) 60%, transparent);
+  color: var(--cyan);
+}
+
+.sound-toggle:hover {
+  color: var(--text-h);
 }
 
 .site-footer {
@@ -264,6 +360,122 @@ a {
 .display-sub {
   margin: 0.4rem 0 0;
   color: var(--muted);
+}
+
+/* ---------- Tape counter ---------- */
+
+.display-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-self: start;
+}
+
+.tape-counter {
+  display: inline-flex;
+  gap: 1px;
+  padding: 1px;
+  border-radius: 2.88px;
+  background: color-mix(in srgb, var(--lcd) 25%, transparent);
+}
+
+.counter-digit {
+  height: 1.3em;
+  width: 0.95em;
+  overflow: hidden;
+  border-radius: 1.8px;
+  background: #020a10;
+  color: var(--text-h);
+  line-height: 1.3em;
+  text-align: center;
+  letter-spacing: 0;
+}
+
+.counter-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* ---------- Win: LCD flash, fast-forward reels, name pops ---------- */
+
+.win-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--cyan) 35%, transparent),
+    color-mix(in srgb, var(--pink) 15%, transparent) 70%
+  );
+  opacity: 0;
+  animation: win-flash 0.9s ease-out;
+}
+
+@keyframes win-flash {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  15%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.display-labels.won .display-label {
+  animation: won-blink 0.9s steps(1);
+}
+
+@keyframes won-blink {
+  0%,
+  40% {
+    opacity: 1;
+  }
+  20%,
+  60% {
+    opacity: 0;
+  }
+  80% {
+    opacity: 1;
+  }
+}
+
+.display-main.won {
+  animation: won-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+  color: var(--text-h);
+}
+
+@keyframes won-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+    filter: blur(2px);
+  }
+  60% {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+.tape-reels.won .tape-reel {
+  animation: reel-ff 0.7s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+.tape-reels-on.won .tape-reel {
+  animation:
+    reel-ff 0.7s cubic-bezier(0.2, 0.6, 0.3, 1),
+    reel-turn 2.4s linear 0.7s infinite;
+}
+
+@keyframes reel-ff {
+  from {
+    rotate: 0turn;
+    opacity: 1;
+  }
+  to {
+    rotate: 4turn;
+  }
 }
 
 /* ---------- Rewind: tape reels, REW flash, scrub, scanline ---------- */
@@ -485,10 +697,22 @@ a {
 }
 
 .deck-button:active:not(:disabled) {
-  transform: translateY(2.16px);
+  transform: translateY(2.88px);
+  filter: brightness(0.9);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 0 14.4px color-mix(in srgb, var(--pink) 40%, transparent);
+    inset 0 2px 4px rgba(4, 18, 46, 0.45),
+    0 0 9px color-mix(in srgb, var(--pink) 30%, transparent);
+}
+
+/* Set apart from the transport keys by one button's width (Share). */
+.deck-button-apart {
+  margin-left: calc(6.5rem + 0.75rem);
+}
+
+@media (max-width: 345.6px) {
+  .deck-button-apart {
+    margin-left: 0;
+  }
 }
 
 .deck-button:disabled {
