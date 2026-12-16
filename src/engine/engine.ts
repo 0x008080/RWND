@@ -1,13 +1,15 @@
 // The guesser. Everything is derived from the history of moves, so rewinding is
 // just dropping the last move and recomputing.
 //
-// Each artist carries a weight. A matching answer keeps it; a contradicting one
+// Each artist starts with a weight from how popular they are (popularity.ts),
+// so the famous one wins a tie. A matching answer keeps it; a contradicting one
 // multiplies it by MISMATCH instead of ruling the artist out, so one wrong
 // answer doesn't lose the game. The next question is the unasked one whose
 // "yes" side holds closest to half the remaining weight: whatever the answer,
 // it rules out about half of what's left.
 
 import type { Artist } from './artists'
+import { priorWeights } from './popularity'
 import { QUESTIONS_BY_ID, type Question } from './questions'
 
 export type Answer = 'yes' | 'no' | 'unsure'
@@ -32,11 +34,11 @@ export const MAX_QUESTIONS = 20
 // Give up after this many wrong guesses.
 export const MAX_MISSES = 4
 
-export function weigh(artists: Artist[], history: Move[]): number[] {
+export function weigh(artists: Artist[], history: Move[], priors = priorWeights(artists)): number[] {
   const rejected = new Set(history.flatMap((m) => (m.type === 'reject' ? [m.artist] : [])))
-  return artists.map((a) => {
+  return artists.map((a, i) => {
     if (rejected.has(a.name)) return 0
-    let w = 1
+    let w = priors[i]
     for (const m of history) {
       if (m.type !== 'answer' || m.answer === 'unsure') continue
       const q = QUESTIONS_BY_ID.get(m.questionId)
@@ -71,9 +73,9 @@ export function bestQuestion(
   return best
 }
 
-export function nextStep(artists: Artist[], history: Move[]): Step {
+export function nextStep(artists: Artist[], history: Move[], priors = priorWeights(artists)): Step {
   const misses = history.filter((m) => m.type === 'reject').length
-  const weights = weigh(artists, history)
+  const weights = weigh(artists, history, priors)
   const total = weights.reduce((s, w) => s + w, 0)
   if (total === 0 || misses >= MAX_MISSES) return { kind: 'stumped' }
 
