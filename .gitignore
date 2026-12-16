@@ -23,6 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Secrets (Last.fm API key): read only by the snapshot script, never bundled
+# Secrets: read only by snapshot scripts, never bundled
 .env
 .env.*

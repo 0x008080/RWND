@@ -8,11 +8,23 @@ Think of an artist and RWND guesses who it is by asking yes/no questions. Answer
 
 ## How it guesses
 
-Every artist starts with the same weight. A matching answer keeps an artist's weight, and a contradicting one cuts it to 5% rather than ruling the artist out, so one wrong answer doesn't lose the game. The next question is always the one that splits the remaining weight closest to 50/50. RWND guesses once one artist holds 80% of the weight, nothing useful is left to ask, or after 20 questions.
+Every artist starts with a weight based on how popular they are, so when the answers fit several artists the famous one is guessed first. A matching answer keeps an artist's weight, and a contradicting one cuts it to 5% rather than ruling the artist out, so one wrong answer doesn't lose the game. The next question is always the one that splits the remaining weight closest to 50/50. RWND guesses once one artist holds 80% of the weight, nothing useful is left to ask, or after 20 questions.
 
 Everything is derived from the list of moves, so rewinding just drops the last one.
 
-The artist list in `src/engine/artists.ts` is hand-written seed data for now. It will be replaced by a snapshot generated from MusicBrainz and Last.fm.
+The artist list in `src/engine/artists.ts` is hand-written seed data for now. It will be replaced by a snapshot generated from MusicBrainz and Wikidata.
+
+### Popularity
+
+Popularity is each artist's average monthly English Wikipedia pageviews over the last 12 months, saved in `src/engine/popularity.json`. Views are square-rooted and scaled so the top 10% of artists share the full weight, which keeps one outlier (say, a biopic year) from squashing everyone else. Nobody drops below a quarter of the full weight. That makes fame a tie-breaker: the biggest head start (4×) is much smaller than what one contradicting answer costs (20×). Until the snapshot is filled in, every artist starts even.
+
+To refresh it (no API key needed):
+
+```sh
+npm run pageviews
+```
+
+If an artist's Wikipedia article isn't simply their name, for example `Queen (band)`, the script says so. Add `wiki: 'Exact title'` to that artist's line in `artists.ts` and re-run it.
 
 ## Development
 
